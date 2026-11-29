@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cab Express India - Smart Mobility Network</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ROLE SELECTION & AUTH SCREEN (Displayed when logged out) -->
+    <div id="authScreen" class="auth-screen-overlay">
+        <div class="auth-box glass-card">
+            <div class="auth-header">
+                <div class="logo-icon-lg"><i class="fa-solid fa-taxi"></i></div>
+                <h1>Cab Express <span>India</span></h1>
+                <p>Select your portal & login/register to continue</p>
+            </div>
+
+            <!-- Role Selector Tabs -->
+            <div class="role-selector-tabs">
+                <button id="roleTabPassenger" class="role-tab active" onclick="switchAuthRole('passenger')">
+                    <i class="fa-solid fa-user"></i> Passenger Portal
+                </button>
+                <button id="roleTabDriver" class="role-tab" onclick="switchAuthRole('driver')">
+                    <i class="fa-solid fa-id-card"></i> Driver Portal
+                </button>
+            </div>
+
+            <!-- PASSENGER AUTH FORM -->
+            <div id="passengerAuthContainer" class="auth-form-container">
+                <div class="auth-toggle-buttons">
+                    <button id="btnPassLoginToggle" class="auth-toggle active" onclick="toggleAuthMode('passenger', 'login')">Passenger Login</button>
+                    <button id="btnPassSignupToggle" class="auth-toggle" onclick="toggleAuthMode('passenger', 'signup')">Create Account</button>
+                </div>
+
+                <!-- Passenger Login Form -->
+                <form id="formPassengerLogin" onsubmit="handlePassengerLogin(event)" class="auth-form">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user"></i> Customer ID or Phone Number</label>
+                        <input type="text" id="passLoginInput" class="custom-input" placeholder="e.g. CUST101 or 9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="passLoginPassword" class="custom-input" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login as Passenger
+                    </button>
+                    <div class="demo-hint">Demo Login: ID <strong>CUST101</strong> | Pass: <strong>pass123</strong></div>
+                </form>
+
+                <!-- Passenger Sign Up Form -->
+                <form id="formPassengerSignup" onsubmit="handlePassengerSignup(event)" class="auth-form hidden">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-signature"></i> Full Name</label>
+                        <input type="text" id="passSignupName" class="custom-input" placeholder="e.g. Rahul Sharma" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> Phone Number</label>
+                        <input type="tel" id="passSignupPhone" class="custom-input" placeholder="e.g. 9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+                        <input type="email" id="passSignupEmail" class="custom-input" placeholder="e.g. rahul@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-wallet"></i> Initial Wallet Recharge (₹)</label>
+                        <input type="number" id="passSignupWallet" class="custom-input" value="1500" min="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-lock"></i> Create Password</label>
+                        <input type="password" id="passSignupPassword" class="custom-input" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block btn-lg">
+                        <i class="fa-solid fa-user-plus"></i> Register Passenger Account
+                    </button>
+                </form>
+            </div>
+
+            <!-- DRIVER AUTH FORM -->
+            <div id="driverAuthContainer" class="auth-form-container hidden">
+                <div class="auth-toggle-buttons">
+                    <button id="btnDriverLoginToggle" class="auth-toggle active" onclick="toggleAuthMode('driver', 'login')">Driver Login</button>
+                    <button id="btnDriverSignupToggle" class="auth-toggle" onclick="toggleAuthMode('driver', 'signup')">Join Fleet Network</button>
+                </div>
+
+                <!-- Driver Login Form -->
+                <form id="formDriverLogin" onsubmit="handleDriverLogin(event)" class="auth-form">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-id-badge"></i> Driver ID or License Number</label>
+                        <input type="text" id="driverLoginInput" class="custom-input" placeholder="e.g. DRV101 or DL-98211" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="driverLoginPassword" class="custom-input" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        <i class="fa-solid fa-taxi"></i> Login as Driver
+                    </button>
+                    <div class="demo-hint">Demo Login: Driver ID <strong>DRV101</strong> | Pass: <strong>driver123</strong></div>
+                </form>
+
+                <!-- Driver Sign Up Form -->
+                <form id="formDriverSignup" onsubmit="handleDriverSignup(event)" class="auth-form hidden">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-user-ninja"></i> Full Name</label>
+                        <input type="text" id="driverSignupName" class="custom-input" placeholder="e.g. Rajesh Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-phone"></i> Phone Number</label>
+                        <input type="tel" id="driverSignupPhone" class="custom-input" placeholder="e.g. 9811223344" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-address-card"></i> License Number</label>
+                        <input type="text" id="driverSignupLicense" class="custom-input" placeholder="e.g. MH-12-DL-9988" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-car"></i> Vehicle Model & Plate</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="driverSignupModel" class="custom-input" placeholder="e.g. Maruti Dzire" required>
+                            <input type="text" id="driverSignupPlate" class="custom-input" placeholder="MH-12-AB-1234" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-layer-group"></i> Cab Category</label>
+                        <select id="driverSignupCategory" class="custom-select">
+                            <option value="mini">Mini (Economy)</option>
+                            <option value="sedan">Sedan (Comfort)</option>
+                            <option value="suv">SUV (7-Seater)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-lock"></i> Create Password</label>
+                        <input type="password" id="driverSignupPassword" class="custom-input" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block btn-lg">
+                        <i class="fa-solid fa-key"></i> Register Driver Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER (Displayed after login) -->
+    <div id="mainAppWrapper" class="app-wrapper hidden">
+        <!-- Navbar Header -->
+        <header class="app-header">
+            <div class="logo-container">
+                <div class="logo-icon"><i class="fa-solid fa-taxi"></i></div>
+                <div class="logo-text">
+                    <h1>Cab Express <span>India</span></h1>
+                    <p>Smart Urban Mobility • Multi-Role C++ File Database</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-badge" id="headerUserBadge">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <div class="badge-info">
+                        <span class="user-name" id="badgeUserName">Rahul Sharma</span>
+                        <span class="user-role" id="badgeUserRole">Passenger (CUST101)</span>
+                    </div>
+                </div>
+                <div class="wallet-badge" id="badgeWalletContainer">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                    <span id="badgeWalletBalance">₹1,500.00</span>
+                </div>
+                <div class="wallet-badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981;">
+                    <i class="fa-solid fa-server"></i> <span>C++ Core: Active</span>
+                </div>
+                <button onclick="handleLogout()" class="btn btn-sm btn-danger">
+                    <i class="fa-solid fa-power-off"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Navigation Bar -->
+        <nav class="main-nav">
+            <button id="navBookRide" class="nav-btn active" data-tab="tab-book">
+                <i class="fa-solid fa-route"></i> Passenger Book Ride
+            </button>
+            <button id="navWallet" class="nav-btn" data-tab="tab-wallet">
+                <i class="fa-solid fa-wallet"></i> Wallet & Spending History
+            </button>
+            <button id="navDriver" class="nav-btn" data-tab="tab-driver">
+                <i class="fa-solid fa-taxi"></i> Driver Portal
+            </button>
+            <button id="navAdmin" class="nav-btn" data-tab="tab-admin">
+                <i class="fa-solid fa-chart-line"></i> Admin Dashboard & Logs
+            </button>
+        </nav>
+
+        <!-- App Main Body -->
+        <main class="app-container">
+
+            <!-- TAB 1: PASSENGER BOOK RIDE & LIVE MAP -->
+            <section id="tab-book" class="tab-content active">
+                <div class="booking-grid">
+                    <!-- Left Panel: Route Selection & Cab Booking -->
+                    <div class="booking-panel glass-card">
+                        <div class="panel-header">
+                            <h2><i class="fa-solid fa-location-dot"></i> Plan Your Ride</h2>
+                            <span class="pill-badge">OSRM API + Custom Typing</span>
+                        </div>
+
+                        <!-- City Selector -->
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-city"></i> Select City / Region</label>
+                            <select id="cityPreset" class="custom-select">
+                                <option value="pune">Pune (Shaniwar Wada / Hinjawadi / Airport)</option>
+                                <option value="delhi">Delhi NCR (Connaught Place / IGI Airport)</option>
+                                <option value="bengaluru">Bengaluru (MG Road / Airport)</option>
+                                <option value="mumbai">Mumbai (Marine Drive / BKC)</option>
+                                <option value="hyderabad">Hyderabad (Hitec City / Airport)</option>
+                            </select>
+                        </div>
+
+                        <!-- Location Input Mode Toggle -->
+                        <div class="input-mode-toggle">
+                            <label><input type="radio" name="locMode" value="preset" checked onchange="toggleLocationInputMode('preset')"> Select Presets</label>
+                            <label><input type="radio" name="locMode" value="manual" onchange="toggleLocationInputMode('manual')"> Type Custom Location</label>
+                        </div>
+
+                        <!-- Location Selectors (Dropdown Mode) -->
+                        <div id="presetLocationContainer" class="route-inputs">
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-circle-dot text-green"></i> Pickup Location</label>
+                                <select id="pickupSelect" class="custom-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-location-pin text-red"></i> Dropoff Location</label>
+                                <select id="dropSelect" class="custom-select"></select>
+                            </div>
+                        </div>
+
+                        <!-- Manual Location Inputs (Custom Typing Mode) -->
+                        <div id="manualLocationContainer" class="route-inputs hidden">
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-pen-to-square text-green"></i> Type Pickup Address/Landmark</label>
+                                <input type="text" id="pickupManualInput" class="custom-input" placeholder="e.g. Kothrud Bus Stand, Pune">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa-solid fa-pen-to-square text-red"></i> Type Dropoff Address/Landmark</label>
+                                <input type="text" id="dropManualInput" class="custom-input" placeholder="e.g. Phoenix Marketcity, Viman Nagar">
+                            </div>
+                        </div>
+
+                        <!-- Calculate Distance Button -->
+                        <button id="btnEstimateDistance" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-calculator"></i> Calculate Route & Fares (OpenStreetMap + Leaflet)
+                        </button>
+
+                        <!-- Distance Result Banner -->
+                        <div id="distanceBanner" class="distance-banner hidden">
+                            <div class="dist-stat">
+                                <span class="label">Road Distance</span>
+                                <span class="value" id="distValue">0.0 km</span>
+                            </div>
+                            <div class="dist-stat">
+                                <span class="label">Est. Duration</span>
+                                <span class="value" id="durationValue">0 mins</span>
+                            </div>
+                            <div class="dist-stat">
+                                <span class="label">Routing Engine</span>
+                                <span class="value text-cyan" id="routingEngineValue">OSRM Engine API</span>
+                            </div>
+                        </div>
+
+                        <!-- Cab Selection Cards -->
+                        <div class="cab-category-section">
+                            <h3>Select Vehicle Category</h3>
+                            <div class="cab-cards-grid">
+                                <div class="cab-card" data-cabtype="mini">
+                                    <div class="cab-icon"><i class="fa-solid fa-car"></i></div>
+                                    <div class="cab-info">
+                                        <h4>Mini Cab</h4>
+                                        <p>Economy AC • 4 Seats</p>
+                                        <div class="fare-tag">₹50 base + ₹12/km</div>
+                                    </div>
+                                    <div class="cab-price" id="priceMini">₹0.00</div>
+                                </div>
+                                <div class="cab-card active" data-cabtype="sedan">
+                                    <div class="cab-icon"><i class="fa-solid fa-taxi"></i></div>
+                                    <div class="cab-info">
+                                        <h4>Sedan Cab</h4>
+                                        <p>Comfort Sedan • 4 Seats + AC</p>
+                                        <div class="fare-tag">₹100 base + ₹18/km</div>
+                                    </div>
+                                    <div class="cab-price" id="priceSedan">₹0.00</div>
+                                </div>
+                                <div class="cab-card" data-cabtype="suv">
+                                    <div class="cab-icon"><i class="fa-solid fa-van-shuttle"></i></div>
+                                    <div class="cab-info">
+                                        <h4>SUV Cab</h4>
+                                        <p>7-Seater Premium • Large Group</p>
+                                        <div class="fare-tag">₹180 base + ₹25/km</div>
+                                    </div>
+                                    <div class="cab-price" id="priceSUV">₹0.00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Booking Button -->
+                        <button id="btnConfirmBooking" class="btn btn-success btn-block btn-lg" disabled>
+                            <i class="fa-solid fa-bolt"></i> Confirm & Dispatch Driver
+                        </button>
+                    </div>
+
+                    <!-- Right Panel: Live Leaflet Map -->
+                    <div class="map-panel glass-card">
+                        <div class="map-header">
+                            <div class="map-title">
+                                <i class="fa-solid fa-map-location-dot"></i> Live Route Navigation Map
+                            </div>
+                            <div class="map-status" id="mapStatusText">
+                                <span class="status-dot green"></span> OSRM Engine Connected
+                            </div>
+                        </div>
+                        <div id="map" class="map-container"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CUSTOMER WALLET & SPENDING -->
+            <section id="tab-wallet" class="tab-content">
+                <div class="wallet-container glass-card">
+                    <div class="wallet-header">
+                        <div class="wallet-title">
+                            <h2><i class="fa-solid fa-wallet"></i> Customer Wallet & Spending Ledger</h2>
+                            <p>Manage Wallet Deposits, Expenditures & Ride Transactions</p>
+                        </div>
+                        <div class="wallet-balance-box">
+                            <span class="balance-label">Available Wallet Balance</span>
+                            <h2 class="balance-amount" id="walletCurrentAmount">₹1,500.00</h2>
+                        </div>
+                    </div>
+
+                    <!-- Spending Summary Cards -->
+                    <div class="wallet-telemetry-grid">
+                        <div class="telemetry-card">
+                            <span class="telemetry-label">Total Rides Booked</span>
+                            <h3 class="telemetry-value" id="walletStatRides">0 Rides</h3>
+                        </div>
+                        <div class="telemetry-card text-red">
+                            <span class="telemetry-label">Total Ride Spending</span>
+                            <h3 class="telemetry-value" id="walletStatSpending">₹0.00</h3>
+                        </div>
+                        <div class="telemetry-card text-green">
+                            <span class="telemetry-label">Total Wallet Deposits</span>
+                            <h3 class="telemetry-value" id="walletStatDeposits">₹1,500.00</h3>
+                        </div>
+                        <div class="telemetry-card text-cyan">
+                            <span class="telemetry-label">Avg. Ride Cost</span>
+                            <h3 class="telemetry-value" id="walletStatAvgSpent">₹0.00</h3>
+                        </div>
+                    </div>
+
+                    <div class="wallet-body-grid">
+                        <!-- Top Up Form -->
+                        <div class="recharge-form">
+                            <h3><i class="fa-solid fa-circle-plus"></i> Add Funds to Wallet</h3>
+                            <div class="form-group">
+                                <label>Deposit Amount (₹)</label>
+                                <input type="number" id="inputRechargeAmount" class="custom-input" placeholder="e.g. 500" min="10">
+                            </div>
+                            <div class="preset-buttons">
+                                <button class="btn-chip" onclick="setRecharge(200)">+ ₹200</button>
+                                <button class="btn-chip" onclick="setRecharge(500)">+ ₹500</button>
+                                <button class="btn-chip" onclick="setRecharge(1000)">+ ₹1,000</button>
+                                <button class="btn-chip" onclick="setRecharge(2000)">+ ₹2,000</button>
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Gateway</label>
+                                <select id="paymentMethodSelect" class="custom-select">
+                                    <option value="UPI / PhonePe">UPI / PhonePe / GPay</option>
+                                    <option value="PayTM Wallet">PayTM Wallet</option>
+                                    <option value="Credit / Debit Card">Credit / Debit Card</option>
+                                    <option value="NetBanking">NetBanking</option>
+                                </select>
+                            </div>
+                            <button id="btnProcessRecharge" class="btn btn-primary btn-block">
+                                <i class="fa-solid fa-shield-halved"></i> Process Deposit
+                            </button>
+                        </div>
+
+                        <!-- Customer Trip & Spending History -->
+                        <div class="history-section">
+                            <h3><i class="fa-solid fa-receipt"></i> Wallet Transaction Ledger</h3>
+                            <div id="customerTripHistory" class="history-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: DEDICATED DRIVER PORTAL INTERFACE -->
+            <section id="tab-driver" class="tab-content">
+                <div class="driver-container glass-card">
+                    <!-- Driver Active Profile Header -->
+                    <div id="driverActiveProfileCard" class="driver-profile-header-card">
+                        <div class="driver-avatar-circle"><i class="fa-solid fa-taxi"></i></div>
+                        <div class="driver-active-details">
+                            <h2 id="driverActiveName">Rajesh Kumar</h2>
+                            <p><i class="fa-solid fa-id-card"></i> License: <span id="driverActiveLicense">DL-98211</span> | Vehicle: <span id="driverActiveCab">CAB101 (Maruti WagonR)</span></p>
+                        </div>
+                        <div class="driver-active-actions">
+                            <div class="driver-toggle-box">
+                                <span>Duty Status:</span>
+                                <button id="btnToggleDriverStatus" class="btn btn-sm btn-success" onclick="toggleCurrentDriverAvailability()">
+                                    <i class="fa-solid fa-circle"></i> Available
+                                </button>
+                            </div>
+                            <div class="driver-earnings-badge">
+                                <span>Total Earnings:</span>
+                                <h3 id="driverActiveEarnings">₹0.00</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Driver Location Update & Trip Dispatch Panel -->
+                    <div class="driver-panel-grid">
+                        <div class="glass-card inner-panel">
+                            <h3><i class="fa-solid fa-location-crosshairs"></i> Update Active Location</h3>
+                            <div class="form-group" style="margin-top: 1rem;">
+                                <label>Current Location Landmark</label>
+                                <input type="text" id="inputDriverNewLocation" class="custom-input" placeholder="e.g. Pune Airport Terminal 1">
+                            </div>
+                            <button onclick="updateDriverLocation()" class="btn btn-primary btn-block">
+                                <i class="fa-solid fa-arrows-rotate"></i> Update Location on Map
+                            </button>
+                        </div>
+
+                        <div class="glass-card inner-panel">
+                            <h3><i class="fa-solid fa-bullseye"></i> Active Ride Dispatch</h3>
+                            <div id="driverActiveDispatchContainer" class="dispatch-box">
+                                <p style="color: var(--text-muted);">No active ride dispatch assigned right now. Ready for bookings!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- All Fleet Drivers Roster -->
+                    <div style="margin-top: 2rem;">
+                        <h3><i class="fa-solid fa-users-viewfinder"></i> Fleet Network Drivers Roster</h3>
+                        <div class="driver-grid" id="driverCardsGrid" style="margin-top: 1rem;">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: ENHANCED ADMIN DASHBOARD & REAL-TIME AUDIT LOGS -->
+            <section id="tab-admin" class="tab-content">
+                <div class="admin-container glass-card">
+
+                    <!-- Admin Sub-Navigation Tabs -->
+                    <div class="admin-nav-tabs">
+                        <button class="admin-tab-btn active" onclick="switchAdminTab('overview')">
+                            <i class="fa-solid fa-chart-pie"></i> Real-Time Analytics & Audit Feed
+                        </button>
+                        <button class="admin-tab-btn" onclick="switchAdminTab('customers')">
+                            <i class="fa-solid fa-users"></i> Registered Customers Roster
+                        </button>
+                        <button class="admin-tab-btn" onclick="switchAdminTab('drivers')">
+                            <i class="fa-solid fa-id-card"></i> Driver Fleet Roster
+                        </button>
+                        <button class="admin-tab-btn" onclick="switchAdminTab('trips')">
+                            <i class="fa-solid fa-route"></i> Complete Ride Telemetry
+                        </button>
+                        <button class="admin-tab-btn" onclick="switchAdminTab('files')">
+                            <i class="fa-solid fa-file-code"></i> C++ File Persistence
+                        </button>
+                    </div>
+
+                    <!-- Metrics Top Bar -->
+                    <div class="admin-metrics-grid" style="margin-top: 1.5rem;">
+                        <div class="metric-card">
+                            <div class="metric-icon blue"><i class="fa-solid fa-taxi"></i></div>
+                            <div class="metric-data">
+                                <span class="metric-title">Active Cab Fleet</span>
+                                <h3 id="statTotalCabs">6 Cabs</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon green"><i class="fa-solid fa-users"></i></div>
+                            <div class="metric-data">
+                                <span class="metric-title">Registered Users</span>
+                                <h3 id="statTotalUsers">1 Passenger / 6 Drivers</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon gold"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                            <div class="metric-data">
+                                <span class="metric-title">Total Revenue</span>
+                                <h3 id="statTotalRevenue">₹0.00</h3>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon purple"><i class="fa-solid fa-route"></i></div>
+                            <div class="metric-data">
+                                <span class="metric-title">Completed Trips</span>
+                                <h3 id="statTotalTrips">0 Trips</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 1: REAL-TIME AUDIT FEED & OVERVIEW -->
+                    <div id="adminSectionOverview" class="admin-sub-section">
+                        <div class="audit-trail-grid">
+                            <!-- Live Activity Audit Trail -->
+                            <div class="glass-card inner-panel">
+                                <div class="panel-header">
+                                    <h3><i class="fa-solid fa-tower-cell"></i> Live Activity Audit Feed</h3>
+                                    <span class="pill-badge green">Real-Time Sync</span>
+                                </div>
+                                <div id="auditLogFeed" class="audit-feed-list">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Fleet Quick Status Summary -->
+                            <div class="glass-card inner-panel">
+                                <div class="panel-header">
+                                    <h3><i class="fa-solid fa-shield-cat"></i> System Health & Database</h3>
+                                </div>
+                                <div class="health-metrics">
+                                    <div class="health-item">
+                                        <span>LocalStorage Persistence:</span>
+                                        <span class="text-green"><i class="fa-solid fa-check-circle"></i> Active</span>
+                                    </div>
+                                    <div class="health-item">
+                                        <span>C++ CSV Bridge Status:</span>
+                                        <span class="text-cyan"><i class="fa-solid fa-file-csv"></i> Ready for Export</span>
+                                    </div>
+                                    <div class="health-item">
+                                        <span>OSRM Routing Engine:</span>
+                                        <span class="text-green"><i class="fa-solid fa-signal"></i> Connected</span>
+                                    </div>
+                                    <div class="health-item">
+                                        <span>Currency Engine:</span>
+                                        <span class="text-gold"><i class="fa-solid fa-indian-rupee-sign"></i> INR (₹) Enforced</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 2: CUSTOMERS ROSTER -->
+                    <div id="adminSectionCustomers" class="admin-sub-section hidden">
+                        <h3><i class="fa-solid fa-users"></i> Registered Passengers Database (customers.csv)</h3>
+                        <div class="table-wrapper" style="margin-top: 1rem;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer ID</th>
+                                        <th>Full Name</th>
+                                        <th>Phone Number</th>
+                                        <th>Email Address</th>
+                                        <th>Wallet Balance (₹)</th>
+                                        <th>Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminCustomersTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 3: DRIVERS ROSTER -->
+                    <div id="adminSectionDrivers" class="admin-sub-section hidden">
+                        <h3><i class="fa-solid fa-id-card"></i> Registered Driver Fleet Network (drivers.csv)</h3>
+                        <div class="table-wrapper" style="margin-top: 1rem;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Driver ID</th>
+                                        <th>Full Name</th>
+                                        <th>Phone Number</th>
+                                        <th>License Number</th>
+                                        <th>Assigned Cab</th>
+                                        <th>Active Location</th>
+                                        <th>Status</th>
+                                        <th>Total Earnings (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminDriversTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 4: TRIPS TELEMETRY -->
+                    <div id="adminSectionTrips" class="admin-sub-section hidden">
+                        <h3><i class="fa-solid fa-database"></i> Complete System Trip Logs (trips.csv)</h3>
+                        <div class="table-wrapper" style="margin-top: 1rem;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Trip ID</th>
+                                        <th>Date & Time</th>
+                                        <th>Passenger</th>
+                                        <th>Driver</th>
+                                        <th>Vehicle</th>
+                                        <th>Route (Pickup ➔ Dropoff)</th>
+                                        <th>Distance</th>
+                                        <th>Fare (₹)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminTripsTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 5: C++ FILE PERSISTENCE EXPORTER -->
+                    <div id="adminSectionFiles" class="admin-sub-section hidden">
+                        <div class="file-handling-panel glass-card">
+                            <div class="panel-header">
+                                <h2><i class="fa-solid fa-file-code"></i> C++ File Handling & Serialization Engine</h2>
+                                <span class="pill-badge green">customers.csv • drivers.csv • cabs.csv • trips.csv</span>
+                            </div>
+                            <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem; line-height: 1.6;">
+                                The application continuously syncs all customer registrations, wallet transactions, driver duty states, and trip telemetry. Use the controls below to generate standard CSV data files for the C++ backend or reset data.
+                            </p>
+                            <div class="file-actions-row">
+                                <button onclick="exportCSVFiles()" class="btn btn-primary btn-lg">
+                                    <i class="fa-solid fa-download"></i> Export Data to C++ CSV Files
+                                </button>
+                                <button onclick="resetSystemData()" class="btn btn-danger btn-lg">
+                                    <i class="fa-solid fa-trash-arrow-up"></i> Reset System Database to Defaults
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- INVOICE RECEIPT MODAL -->
+    <div id="receiptModal" class="modal-overlay hidden">
+        <div class="modal-content glass-card receipt-card">
+            <div class="receipt-header">
+                <i class="fa-solid fa-circle-check text-green receipt-check"></i>
+                <h2>Ride Completed Successfully!</h2>
+                <p>Official Invoice & Digital Receipt</p>
+            </div>
+            <div class="receipt-body" id="receiptBody">
+                <!-- Dynamically generated invoice -->
+            </div>
+            <div class="receipt-footer">
+                <button id="btnCloseReceipt" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-check"></i> Close Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS for Interactive Maps -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- App Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
